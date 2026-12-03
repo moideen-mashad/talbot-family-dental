@@ -1,0 +1,105 @@
+import Link from "next/link";
+import Image from "next/image";
+import { dentists, teamMembers } from "../dentists";
+import { affiliations } from "../schedule";
+import ExpandableText from "../ExpandableText";
+import StaffSlider from "./StaffSlider";
+
+export const metadata = {
+  title: "Meet The Team | Talbot Family Dental",
+  description:
+    "Healthy Smiles for the Whole Family. Meet Dr. Adam Kliman, Dr. Erin Gorman, Dr. Marjorie Gula and our caring London dental team.",
+};
+
+export default function TeamPage() {
+  return (
+    <main id="main" className="people-page">
+      <div className="wrap">
+        <nav className="crumb" aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <span>/</span>
+          <span aria-current="page">Meet The Team</span>
+        </nav>
+
+        <div className="people-intro">
+          <h1>Healthy Smiles for the Whole Family.</h1>
+          <p>
+            At Talbot Family Dental, we understand every patient’s dental needs
+            are unique. Our team shares one common goal: to provide excellent
+            care in a friendly and welcoming environment.
+          </p>
+        </div>
+
+        <section aria-label="Our dentists" className="profiles">
+          {dentists.map(([name, role, slug, bio, extra]) => (
+            <article key={slug}>
+              <div className="profile-image">
+                <Image
+                  src={"/images/" + slug + ".jpg"}
+                  alt={"Dr. " + name}
+                  fill
+                  sizes="(max-width:700px) 92vw, 32vw"
+                />
+              </div>
+              <div className="profile-copy">
+                <span>{role}</span>
+                <h2>Dr. {name}</h2>
+                <ExpandableText
+                  text={extra ? `${bio} ${extra}` : bio}
+                  lines={4}
+                  threshold={200}
+                />
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section className="staff-section">
+          <h2>Alongside your dentist</h2>
+          <StaffSlider members={teamMembers} />
+        </section>
+
+        <section className="staff-section">
+          <h2>Our Clinic</h2>
+          <div className="photo-grid three">
+            {[
+              ["team-group", "The Talbot Family Dental team"],
+              ["dentist-group", "Our dentists"],
+              ["team-portrait", "Team portrait"],
+            ].map(([src, alt]) => (
+              <div className="grid-photo" key={src}>
+                <Image
+                  src={"/images/clinic/" + src + ".webp"}
+                  alt={alt}
+                  fill
+                  sizes="(max-width:700px) 90vw, 32vw"
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="staff-section">
+          <h2>Professional Affiliations</h2>
+          <div className="affiliations">
+            {affiliations.map(({ src, alt, href }) => (
+              <a
+                key={alt}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                title={alt}
+              >
+                <Image src={src} alt={alt} width={160} height={80} />
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <Link className="primary guide-cta" href="/booking">
+          Book Now
+        </Link>
+      </div>
+    </main>
+  );
+}
