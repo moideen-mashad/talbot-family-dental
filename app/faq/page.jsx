@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function FaqPage() {
   return (
-    <main id="main">
+    <main id="main" className="faq-page">
       <Questions />
     </main>
   );

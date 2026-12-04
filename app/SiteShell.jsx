@@ -121,7 +121,7 @@ export default function SiteShell({ children }) {
               519-673-0279
             </a>
             <BookButton open={setBooking} />
-            <MobileMenu />
+            <MobileMenu themeToggle={<ThemeToggle />} />
           </div>
         </div>
       </header>

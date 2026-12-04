@@ -1,8 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { Mail, MessageCircle, Phone, Search } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  Mail,
+  MessageCircle,
+  Phone,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import FluidFaq from "../FluidFaq";
 import InfoHero from "../InfoHero";
 
@@ -86,12 +93,77 @@ const taraReview =
 export default function Questions() {
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState("All");
+  const [mobilePanel, setMobilePanel] = useState(null);
+  const mobileSearchInput = useRef(null);
+  const mobilePanelRef = useRef(null);
+  const mobilePanelOpener = useRef(null);
+  const q = query.trim().toLowerCase();
 
   const results = items.filter(
     ([cat, q, a]) =>
       (topic === "All" || topic === cat) &&
       [cat, q, a].join(" ").toLowerCase().includes(query.trim().toLowerCase()),
   );
+  const matchingItems = q
+    ? items
+        .filter(([cat, question, answer]) =>
+          [cat, question, answer].join(" ").toLowerCase().includes(q),
+        )
+        .slice(0, 6)
+    : [];
+
+  function openMobilePanel(panel, opener) {
+    mobilePanelOpener.current = opener;
+    setMobilePanel(panel);
+  }
+
+  function closeMobilePanel() {
+    setMobilePanel(null);
+  }
+
+  useEffect(() => {
+    if (!mobilePanel) {
+      if (mobilePanelOpener.current) {
+        mobilePanelOpener.current.focus({ preventScroll: true });
+        mobilePanelOpener.current = null;
+      }
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    (mobilePanel === "search"
+      ? mobileSearchInput.current
+      : mobilePanelRef.current?.querySelector("button"))?.focus();
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        closeMobilePanel();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = mobilePanelRef.current?.querySelectorAll(
+        'button:not(:disabled), input:not(:disabled), [href], [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobilePanel]);
 
   return (
     <>
@@ -101,21 +173,45 @@ export default function Questions() {
         intro="We have answered our most frequently asked questions for your convenience. If you don’t see your question answered, or would like to ask about a dental procedure, please get in touch."
         photoSrc="/images/clinic-lounge.jpg"
         alt="The welcoming lounge at Talbot Family Dental"
-      >
-        <label className="question-search">
-          <Search aria-hidden="true" />
-          <input
-            type="search"
-            aria-label="Search frequently asked questions"
-            placeholder="Search by question or treatment..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-      </InfoHero>
+      />
+
+      <div className="faq-mobile-toolbar" role="group" aria-label="FAQ controls">
+        <button
+          type="button"
+          className="mobile-services-control"
+          aria-label={`Filter questions${topic === "All" ? "" : ` by ${shortLabel[topic] || topic}`}`}
+          onClick={(event) =>
+            openMobilePanel("filter", event.currentTarget)
+          }
+        >
+          <SlidersHorizontal size={17} aria-hidden="true" />
+          <span>Filter</span>
+          {topic !== "All" && <span className="mobile-filter-dot" />}
+        </button>
+        <button
+          type="button"
+          className="mobile-services-search-trigger"
+          aria-label="Search questions"
+          onClick={(event) =>
+            openMobilePanel("search", event.currentTarget)
+          }
+        >
+          <Search size={22} aria-hidden="true" />
+        </button>
+      </div>
 
       <div className="wrap guide-layout">
-        <aside className="guide-index">
+        <aside className="guide-index guide-index-card">
+          <label className="services-search faq-sidebar-search">
+            <Search aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Search frequently asked questions"
+              placeholder="Search questions..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
           <h2>Topics</h2>
           <div className="topic-buttons">
             {topics.map((t) => (
@@ -132,7 +228,7 @@ export default function Questions() {
         </aside>
 
         <section className="faq-results">
-          <h2>{topic === "All" ? "All Frequently Asked Questions" : topic}</h2>
+          <h2>{topic === "All" ? "All Questions" : topic}</h2>
           <p className="faq-count" role="status">
             Showing {results.length} of {items.length} questions
           </p>
@@ -193,6 +289,150 @@ export default function Questions() {
           </div>
         </section>
       </div>
+
+      {mobilePanel === "search" && (
+        <div
+          className="mobile-services-search-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search frequently asked questions"
+          ref={mobilePanelRef}
+        >
+          <div className="mobile-services-search-header">
+            <label className="mobile-services-search-field">
+              <Search size={20} aria-hidden="true" />
+              <input
+                ref={mobileSearchInput}
+                type="search"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setTopic("All");
+                }}
+                placeholder="Search questions..."
+                aria-label="Search frequently asked questions"
+              />
+            </label>
+            <button type="button" onClick={closeMobilePanel}>
+              Cancel
+            </button>
+          </div>
+
+          <section className="mobile-services-suggestions">
+            {q ? (
+              <>
+                <h2>Matching questions</h2>
+                {matchingItems.length ? (
+                  <ul>
+                    {matchingItems.map(([category, question]) => (
+                      <li key={question}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQuery(question);
+                            setTopic("All");
+                            closeMobilePanel();
+                          }}
+                        >
+                          <Search size={16} aria-hidden="true" />
+                          <span>
+                            <strong>{question}</strong>
+                            <small>{shortLabel[category] || category}</small>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>No matching questions. Try a different search.</p>
+                )}
+              </>
+            ) : (
+              <>
+                <h2>Popular topics</h2>
+                <div className="mobile-services-suggestion-chips">
+                  {topics.slice(1).map((questionTopic) => (
+                    <button
+                      type="button"
+                      key={questionTopic}
+                      onClick={() => {
+                        setTopic(questionTopic);
+                        closeMobilePanel();
+                      }}
+                    >
+                      {shortLabel[questionTopic] || questionTopic}
+                    </button>
+                  ))}
+                </div>
+                <h2>Popular questions</h2>
+                <div className="mobile-services-suggestion-chips">
+                  {[
+                    "How often should I come in for a teeth cleaning?",
+                    "How can I get a whiter smile?",
+                    "Can my gap be closed with Invisalign?",
+                  ].map((question) => (
+                    <button
+                      type="button"
+                      key={question}
+                      onClick={() => {
+                        setTopic("All");
+                        setQuery(question);
+                        closeMobilePanel();
+                      }}
+                    >
+                      {question}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
+        </div>
+      )}
+
+      {mobilePanel === "filter" && (
+        <div
+          className="mobile-services-sheet-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeMobilePanel();
+          }}
+        >
+          <section
+            className="mobile-services-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="faq-mobile-filter-title"
+            ref={mobilePanelRef}
+          >
+            <header className="mobile-services-sheet-header">
+              <h2 id="faq-mobile-filter-title">Filter questions</h2>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={closeMobilePanel}
+              >
+                <X size={21} aria-hidden="true" />
+              </button>
+            </header>
+            <div className="mobile-services-sheet-options">
+              {topics.map((questionTopic) => (
+                <button
+                  type="button"
+                  key={questionTopic}
+                  aria-pressed={topic === questionTopic}
+                  onClick={() => {
+                    setTopic(questionTopic);
+                    closeMobilePanel();
+                  }}
+                >
+                  <span>{shortLabel[questionTopic] || questionTopic}</span>
+                  <span className="mobile-services-radio" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
     </>
   );
 }

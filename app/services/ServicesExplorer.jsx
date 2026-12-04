@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import {
+  ArrowDownAZ,
   ChevronLeft,
   ChevronRight,
   Phone,
   Search,
+  SlidersHorizontal,
   ZoomIn,
   X,
 } from "lucide-react";
@@ -183,12 +184,34 @@ const BEFORE_AFTER = [
 
 function ServiceCard({ item, onZoom }) {
   const [slide, setSlide] = useState(0);
+  const swipeStartX = useRef(null);
   const { name, officialTitle, photos, badge, desc } = item;
   const multi = photos.length > 1;
 
   return (
     <article className="service-card-upgraded">
-      <div className="service-photo" style={{ "--slide": slide }}>
+      <div
+        className="service-photo"
+        style={{ "--slide": slide }}
+        onPointerDown={(event) => {
+          swipeStartX.current = event.clientX;
+        }}
+        onPointerUp={(event) => {
+          if (swipeStartX.current == null) return;
+          const dx = event.clientX - swipeStartX.current;
+          swipeStartX.current = null;
+          if (multi && Math.abs(dx) > 40) {
+            setSlide((current) =>
+              dx < 0
+                ? (current + 1) % photos.length
+                : (current + photos.length - 1) % photos.length,
+            );
+          }
+        }}
+        onPointerCancel={() => {
+          swipeStartX.current = null;
+        }}
+      >
         <div className="service-photo-track">
           {photos.map((src, idx) => (
             <div className="service-photo-slide" key={src + idx}>
@@ -257,7 +280,14 @@ function ServiceCard({ item, onZoom }) {
 export default function ServicesExplorer() {
   const [query, setQuery] = useState("");
   const [zoomed, setZoomed] = useState(null);
+  const [selectedGroup, setSelectedGroup] = useState("all");
+  const [sortOrder, setSortOrder] = useState("recommended");
+  const [mobilePanel, setMobilePanel] = useState(null);
+  const [desktopSearchOpen, setDesktopSearchOpen] = useState(false);
   const previewClose = useRef(null);
+  const mobileSearchInput = useRef(null);
+  const mobilePanelRef = useRef(null);
+  const mobilePanelOpener = useRef(null);
   useEffect(() => {
     if (!zoomed || !window.matchMedia("(width < 1024px)").matches) return;
     const opener = document.activeElement;
@@ -279,19 +309,225 @@ export default function ServicesExplorer() {
 
   const filteredGroups = SERVICE_GROUPS.map((g) => ({
     ...g,
-    services: g.services.filter(
-      (s) =>
-        !q ||
-        s.name.toLowerCase().includes(q) ||
-        s.officialTitle.toLowerCase().includes(q) ||
-        s.desc.toLowerCase().includes(q),
-    ),
-  })).filter((g) => g.services.length > 0);
+    services: g.services
+      .filter(
+        (s) =>
+          !q ||
+          s.name.toLowerCase().includes(q) ||
+          s.officialTitle.toLowerCase().includes(q) ||
+          s.desc.toLowerCase().includes(q),
+      )
+      .sort((a, b) =>
+        sortOrder === "alphabetical"
+          ? a.officialTitle.localeCompare(b.officialTitle)
+          : 0,
+      ),
+  })).filter(
+    (g) =>
+      (selectedGroup === "all" || g.id === selectedGroup) &&
+      g.services.length > 0,
+  );
+  const matchingServices = SERVICE_GROUPS.flatMap((group) => group.services)
+    .filter(
+      (service) =>
+        q &&
+        (service.name.toLowerCase().includes(q) ||
+          service.officialTitle.toLowerCase().includes(q) ||
+          service.desc.toLowerCase().includes(q)),
+    )
+    .slice(0, 6);
+
+  function openMobilePanel(panel, opener) {
+    mobilePanelOpener.current = opener;
+    setMobilePanel(panel);
+  }
+
+  function closeMobilePanel() {
+    setMobilePanel(null);
+  }
+
+  useEffect(() => {
+    if (!mobilePanel) {
+      if (mobilePanelOpener.current) {
+        mobilePanelOpener.current.focus({ preventScroll: true });
+        mobilePanelOpener.current = null;
+      }
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    (mobilePanel === "search"
+      ? mobileSearchInput.current
+      : mobilePanelRef.current?.querySelector("button"))?.focus();
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        closeMobilePanel();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = mobilePanelRef.current?.querySelectorAll(
+        'button:not(:disabled), input:not(:disabled), [href], [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobilePanel]);
 
   return (
     <>
+      <div className="mobile-services-toolbar" aria-label="Service controls">
+        <button
+          type="button"
+          className="mobile-services-control"
+          aria-label={`Sort services: ${sortOrder === "alphabetical" ? "A to Z" : "Recommended"}`}
+          onClick={(event) =>
+            openMobilePanel("sort", event.currentTarget)
+          }
+        >
+          <ArrowDownAZ size={18} aria-hidden="true" />
+          <span>Sort</span>
+        </button>
+        <button
+          type="button"
+          className="mobile-services-control"
+          aria-label={`Filter services${selectedGroup === "all" ? "" : ` by ${SERVICE_GROUPS.find((group) => group.id === selectedGroup)?.label}`}`}
+          onClick={(event) =>
+            openMobilePanel("filter", event.currentTarget)
+          }
+        >
+          <SlidersHorizontal size={17} aria-hidden="true" />
+          <span>Filter</span>
+          {selectedGroup !== "all" && <span className="mobile-filter-dot" />}
+        </button>
+        <button
+          type="button"
+          className="mobile-services-search-trigger"
+          aria-label="Search services"
+          onClick={(event) =>
+            openMobilePanel("search", event.currentTarget)
+          }
+        >
+          <Search size={22} aria-hidden="true" />
+        </button>
+      </div>
+
       <div className="wrap guide-layout">
-        <nav className="guide-index" aria-label="Service groups">
+        <nav className="guide-index guide-index-card" aria-label="Service groups">
+          <div className="desktop-service-search">
+            <label className="services-search">
+              <Search size={17} aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setSelectedGroup("all");
+                  setDesktopSearchOpen(true);
+                }}
+                onFocus={() => setDesktopSearchOpen(true)}
+                onBlur={() =>
+                  setTimeout(() => setDesktopSearchOpen(false), 120)
+                }
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") setDesktopSearchOpen(false);
+                }}
+                placeholder="Search services..."
+                aria-label="Search dental services"
+                aria-expanded={desktopSearchOpen}
+                aria-controls="desktop-service-suggestions"
+              />
+            </label>
+            <div
+              className="desktop-service-suggestions"
+              id="desktop-service-suggestions"
+              hidden={!desktopSearchOpen}
+            >
+                {q ? (
+                  <>
+                    <h3>Matching services</h3>
+                    {matchingServices.length ? (
+                      <ul>
+                        {matchingServices.map((service) => (
+                          <li key={service.officialTitle}>
+                            <button
+                              type="button"
+                              onMouseDown={(event) => event.preventDefault()}
+                              onClick={() => {
+                                setQuery(service.name);
+                                setSelectedGroup("all");
+                                setDesktopSearchOpen(false);
+                              }}
+                            >
+                              <Search size={15} aria-hidden="true" />
+                              <span>{service.name}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p>No matching services found.</p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <h3>Popular categories</h3>
+                    <ul>
+                      {SERVICE_GROUPS.map((group) => (
+                        <li key={group.id}>
+                          <button
+                            type="button"
+                            onMouseDown={(event) => event.preventDefault()}
+                            onClick={() => {
+                              setQuery("");
+                              setSelectedGroup(group.id);
+                              setDesktopSearchOpen(false);
+                            }}
+                          >
+                            {group.label}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <h3>Popular services</h3>
+                    <ul>
+                      {["General Dentistry", "Teeth Whitening", "Invisalign®", "Emergency Dentistry"].map((service) => (
+                        <li key={service}>
+                          <button
+                            type="button"
+                            onMouseDown={(event) => event.preventDefault()}
+                            onClick={() => {
+                              setQuery(service);
+                              setSelectedGroup("all");
+                              setDesktopSearchOpen(false);
+                            }}
+                          >
+                            <Search size={15} aria-hidden="true" />
+                            <span>{service}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+            </div>
+          </div>
           <h2>Browse services</h2>
           {SERVICE_GROUPS.map(({ label, id }) => (
             <a href={"#" + id} key={id}>
@@ -299,23 +535,9 @@ export default function ServicesExplorer() {
             </a>
           ))}
           <a href="#results">Before &amp; After</a>
-          <Link href="/booking#payment">Payment Info</Link>
         </nav>
 
         <div>
-          <div className="services-toolbar">
-            <label className="services-search">
-              <Search size={17} aria-hidden="true" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filter all 18 services (e.g., Crowns, Invisalign, Cleaning)..."
-                aria-label="Filter dental services"
-              />
-            </label>
-          </div>
-
           {filteredGroups.map(({ label, id, services }) => (
             <section className="guide-section" key={id} id={id}>
               <h2>{label}</h2>
@@ -337,7 +559,10 @@ export default function ServicesExplorer() {
               <button
                 type="button"
                 className="secondary"
-                onClick={() => setQuery("")}
+                onClick={() => {
+                  setQuery("");
+                  setSelectedGroup("all");
+                }}
               >
                 Show all 18 services
               </button>
@@ -370,6 +595,177 @@ export default function ServicesExplorer() {
           </section>
         </div>
       </div>
+
+      {mobilePanel === "search" && (
+        <div
+          className="mobile-services-search-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search services"
+          ref={mobilePanelRef}
+        >
+          <div className="mobile-services-search-header">
+            <label className="mobile-services-search-field">
+              <Search size={20} aria-hidden="true" />
+              <input
+                ref={mobileSearchInput}
+                type="search"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setSelectedGroup("all");
+                }}
+                placeholder="Search services..."
+                aria-label="Search dental services"
+              />
+            </label>
+            <button type="button" onClick={closeMobilePanel}>
+              Cancel
+            </button>
+          </div>
+
+          {q ? (
+            <section className="mobile-services-suggestions">
+              <h2>Matching services</h2>
+              {matchingServices.length ? (
+                <ul>
+                  {matchingServices.map((service) => (
+                    <li key={service.officialTitle}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setQuery(service.name);
+                          setSelectedGroup("all");
+                          closeMobilePanel();
+                        }}
+                      >
+                        <Search size={16} aria-hidden="true" />
+                        <span>{service.name}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No matching services. Try a different search.</p>
+              )}
+            </section>
+          ) : (
+            <section className="mobile-services-suggestions">
+              <h2>Popular categories</h2>
+              <div className="mobile-services-suggestion-chips">
+                {SERVICE_GROUPS.map((group) => (
+                  <button
+                    type="button"
+                    key={group.id}
+                    onClick={() => {
+                      setQuery("");
+                      setSelectedGroup(group.id);
+                      closeMobilePanel();
+                    }}
+                  >
+                    {group.label}
+                  </button>
+                ))}
+              </div>
+              <h2>Popular services</h2>
+              <div className="mobile-services-suggestion-chips">
+                {["General Dentistry", "Teeth Whitening", "Invisalign®", "Emergency Dentistry"].map((service) => (
+                  <button
+                    type="button"
+                    key={service}
+                    onClick={() => {
+                      setSelectedGroup("all");
+                      setQuery(service);
+                      closeMobilePanel();
+                    }}
+                  >
+                    {service}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+
+      {(mobilePanel === "filter" || mobilePanel === "sort") && (
+        <div
+          className="mobile-services-sheet-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeMobilePanel();
+          }}
+        >
+          <section
+            className="mobile-services-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mobile-services-sheet-title"
+            ref={mobilePanelRef}
+          >
+            <header className="mobile-services-sheet-header">
+              <h2 id="mobile-services-sheet-title">
+                {mobilePanel === "filter" ? "Filter by category" : "Sort services"}
+              </h2>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={closeMobilePanel}
+              >
+                <X size={21} aria-hidden="true" />
+              </button>
+            </header>
+            <div className="mobile-services-sheet-options">
+              {mobilePanel === "filter" ? (
+                <>
+                  <button
+                    type="button"
+                    aria-pressed={selectedGroup === "all"}
+                    onClick={() => {
+                      setSelectedGroup("all");
+                      closeMobilePanel();
+                    }}
+                  >
+                    <span>All services</span>
+                    <span className="mobile-services-radio" aria-hidden="true" />
+                  </button>
+                  {SERVICE_GROUPS.map((group) => (
+                    <button
+                      type="button"
+                      key={group.id}
+                      aria-pressed={selectedGroup === group.id}
+                      onClick={() => {
+                        setSelectedGroup(group.id);
+                        closeMobilePanel();
+                      }}
+                    >
+                      <span>{group.label}</span>
+                      <span className="mobile-services-radio" aria-hidden="true" />
+                    </button>
+                  ))}
+                </>
+              ) : (
+                [
+                  ["recommended", "Recommended"],
+                  ["alphabetical", "A to Z"],
+                ].map(([value, label]) => (
+                  <button
+                    type="button"
+                    key={value}
+                    aria-pressed={sortOrder === value}
+                    onClick={() => {
+                      setSortOrder(value);
+                      closeMobilePanel();
+                    }}
+                  >
+                    <span>{label}</span>
+                    <span className="mobile-services-radio" aria-hidden="true" />
+                  </button>
+                ))
+              )}
+            </div>
+          </section>
+        </div>
+      )}
 
       {zoomed && (
         <div

@@ -11,7 +11,7 @@ export default function StaffSlider({ members }) {
   const [group, setGroup] = useState("All");
   const [index, setIndex] = useState(0);
   const [perView, setPerView] = useState(3);
-  const swipeStartX = useRef(null);
+  const viewport = useRef(null);
 
   useEffect(() => {
     const updatePerView = () => {
@@ -22,6 +22,10 @@ export default function StaffSlider({ members }) {
     window.addEventListener("resize", updatePerView);
     return () => window.removeEventListener("resize", updatePerView);
   }, []);
+
+  useEffect(() => {
+    viewport.current?.scrollTo({ left: 0 });
+  }, [group]);
 
   const filtered = members.filter(
     (m) => group === "All" || m.group === group,
@@ -94,18 +98,11 @@ export default function StaffSlider({ members }) {
 
       <div
         className="staff-slider-viewport"
+        ref={viewport}
+        role="region"
+        aria-label="Team members; scroll horizontally to browse"
+        tabIndex={0}
         style={{ "--slide": current, "--per-view": perView }}
-        onPointerDown={(e) => {
-          swipeStartX.current = e.clientX;
-        }}
-        onPointerUp={(e) => {
-          if (swipeStartX.current == null) return;
-          const dx = e.clientX - swipeStartX.current;
-          swipeStartX.current = null;
-          if (Math.abs(dx) > 40 && maxIndex > 0) {
-            dx < 0 ? next() : prev();
-          }
-        }}
       >
         <div className="staff-slider-track">
           {filtered.map(({ name, role, photo, bio }) => (

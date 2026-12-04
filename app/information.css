@@ -71,6 +71,88 @@
   border-left: 3px solid var(--action-blue);
   padding: 6px 0 6px 18px;
 }
+.guide-index-card {
+  --guide-card-radius: 18px;
+  z-index: 6;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--guide-card-radius);
+  background: var(--paper);
+}
+.desktop-service-search {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 18px;
+}
+.guide-index-card .services-search {
+  padding-inline: 11px;
+  border-radius: var(--guide-card-radius);
+  background: var(--paper);
+  box-shadow: none;
+}
+.guide-index-card .services-search input {
+  height: 44px;
+  font-size: 0.9rem;
+}
+.faq-page .guide-index-card .faq-sidebar-search {
+  margin-bottom: 18px;
+}
+.desktop-service-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 8;
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--guide-card-radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 12px 30px rgb(12 56 83 / 14%);
+}
+.desktop-service-suggestions[hidden] {
+  display: none;
+}
+.desktop-service-suggestions h3 {
+  margin: 0;
+  padding: 12px 12px 6px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.desktop-service-suggestions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.desktop-service-suggestions li + li {
+  border-top: 1px solid var(--line);
+}
+.desktop-service-suggestions button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  color: var(--ink);
+  font-size: 0.88rem;
+  text-align: left;
+}
+.desktop-service-suggestions button:hover,
+.desktop-service-suggestions button:focus-visible {
+  background: var(--pale-blue);
+}
+.desktop-service-suggestions p {
+  margin: 0;
+  padding: 10px 12px 14px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
 .guide-index h2,
 .staff-list h3,
 .service-list h3,
@@ -238,34 +320,11 @@
 .question-banner p {
   color: #e4f1fa;
 }
-.question-search {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: white;
-  border-radius: 12px;
-  max-width: 620px;
-  padding: 0 16px;
-  margin-top: 22px;
-  color: var(--navy);
-}
-.question-search input {
-  color: var(--ink);
-  border: 0;
-  background: transparent;
-  height: 52px;
-  width: 100%;
-  min-width: 0;
-}
-.question-search:focus-within {
-  outline: 3px solid #93caeb;
-  outline-offset: 3px;
-}
 .topic-buttons button {
   width: 100%;
   text-align: left;
   padding-inline: 10px;
-  border-radius: 7px;
+  border-radius: var(--guide-card-radius);
   min-height: 44px;
 }
 .topic-buttons button[aria-pressed="true"] {
@@ -466,16 +525,59 @@
   margin-bottom: 6px;
 }
 .affiliations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.affiliations li {
+  min-width: 0;
+}
+.affiliations a {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 28px;
+  gap: 14px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.affiliations a:hover {
+  border-color: var(--action-blue);
+  box-shadow: 0 10px 24px rgb(12 56 83 / 9%);
+}
+.affiliations a:focus-visible {
+  outline: 2px solid var(--action-blue);
+  outline-offset: 3px;
 }
 .affiliations img {
-  width: auto;
-  max-width: 160px;
-  height: 64px;
+  flex: 0 0 84px;
+  width: 84px;
+  max-width: 84px;
+  height: 60px;
+  padding: 6px;
   object-fit: contain;
+  background: #ffffff;
+  border-radius: 8px;
+}
+.affiliations a span {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.affiliations a > svg {
+  flex: none;
+  color: var(--muted);
 }
 @media (max-width: 700px) {
   .photo-grid {
@@ -576,7 +678,7 @@
     width: auto;
     min-height: 38px;
     padding: 6px 13px;
-    border-radius: 999px;
+    border-radius: var(--guide-card-radius, 18px);
     font-size: 0.85rem;
     font-weight: 500;
     background: #fff;
@@ -660,21 +762,38 @@
     height: 64px;
   }
   .affiliations {
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .affiliations a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    min-height: 136px;
+    padding: 12px 10px;
+    text-align: center;
   }
   .affiliations img {
-    height: 44px;
-    max-width: 115px;
+    flex: none;
+    width: 100%;
+    max-width: 100px;
+    height: 52px;
+    padding: 4px;
+  }
+  .affiliations a span {
+    flex: none;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  .affiliations a > svg {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 14px;
+    height: 14px;
   }
   .question-banner {
     padding: 20px 0 24px;
-  }
-  .question-search {
-    margin-top: 14px;
-  }
-  .question-search input {
-    height: 46px;
-    font-size: 1rem;
   }
   .faq-results .faq-trigger {
     padding: 14px 2px;
@@ -1028,9 +1147,6 @@
 }
 
 /* ---------- Services Explorer, Multi-Photo Track & Lightbox ---------- */
-.services-toolbar {
-  margin-bottom: 24px;
-}
 .services-search {
   display: flex;
   align-items: center;

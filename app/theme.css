@@ -11,6 +11,15 @@
   color: var(--navy);
   border-radius: 50%;
 }
+@media (min-width: 1024px) {
+  .nav-actions > .theme-toggle {
+    background: transparent;
+    border: 0;
+  }
+  .nav-actions > .phone {
+    display: none;
+  }
+}
 .theme-toggle > span { display: grid; place-items: center; }
 .theme-toggle > span > span {
   position: absolute;
@@ -45,14 +54,14 @@
 
   :is(.care-card, .story-panel, .price-bar, .quick, .contact-panel, .staff-slide-inner,
       .booking-page-hours, .service-list article, .visit-steps li, .profiles article,
-      .photo-lightbox-inner, .question-search, .services-search, .services-empty,
+      .photo-lightbox-inner, .services-search, .services-empty,
       .guide-index a, .topic-buttons button, .skip, .drawer-foot > a, .guide-index,
       .switcher button:not(.slide-dot)) {
     background: var(--surface);
     color: var(--ink);
     border-color: var(--line);
   }
-  .booking-guide .guide-index { background: transparent; }
+  .booking-guide .guide-index { background: var(--surface); }
   .booking-guide .guide-index a { background: transparent; }
   .chips button[aria-pressed="true"], .topic-buttons button[aria-pressed="true"],
   .mobile-menu-panel nav a[aria-current="page"] {
@@ -68,7 +77,7 @@
     background: var(--pale-blue);
     color: var(--action-blue);
   }
-  .affiliations img { background: white; border-radius: 4px; }
+  .affiliations img { background: white; border-radius: 8px; }
   :focus-visible { outline-color: var(--action-blue); }
   input::placeholder { color: var(--muted); }
 

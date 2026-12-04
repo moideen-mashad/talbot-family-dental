@@ -6,6 +6,7 @@ import ExpandableText from "../ExpandableText";
 import InfoHero from "../InfoHero";
 import RequestVisit from "../RequestVisit";
 import StaffSlider from "./StaffSlider";
+import { ExternalLink } from "lucide-react";
 
 export const metadata = {
   title: "Meet The Team | Talbot Family Dental",
@@ -58,7 +59,12 @@ export default function TeamPage() {
 
         <section className="staff-section">
           <h2>Our Clinic</h2>
-          <div className="photo-grid three">
+          <div
+            className="photo-grid three"
+            role="region"
+            aria-label="Our clinic photos; scroll horizontally to browse"
+            tabIndex={0}
+          >
             {[
               ["team-group", "The Talbot Family Dental team"],
               ["dentist-group", "Our dentists"],
@@ -78,19 +84,22 @@ export default function TeamPage() {
 
         <section className="staff-section">
           <h2>Professional Affiliations</h2>
-          <div className="affiliations">
+          <ul className="affiliations">
             {affiliations.map(({ src, alt, href }) => (
-              <a
-                key={alt}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                title={alt}
-              >
-                <Image src={src} alt={alt} width={160} height={80} />
-              </a>
+              <li key={alt}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${alt} (opens in a new tab)`}
+                >
+                  <Image src={src} alt="" width={160} height={80} />
+                  <span>{alt}</span>
+                  <ExternalLink size={16} aria-hidden="true" />
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
         <Link className="primary guide-cta" href="/booking">

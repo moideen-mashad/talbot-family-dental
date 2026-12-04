@@ -467,6 +467,49 @@ export default function Home() {
             </p>
           </div>
         </div>
+        <div className="home-team-mobile wrap">
+          <Label>Our Team</Label>
+          <h2>
+            Meet Your <em>Dentists.</em>
+          </h2>
+          <div
+            className="staff-slider-viewport"
+            role="region"
+            aria-label="Our dentists; scroll horizontally to browse"
+            tabIndex={0}
+          >
+            <div className="staff-slider-track">
+              {dentists.map(([name, role, slug, bio, extra]) => (
+                <article className="staff-slide-card" key={slug}>
+                  <div className="staff-slide-inner">
+                    <div className="staff-slide-photo">
+                      <Image
+                        src={"/images/" + slug + ".jpg"}
+                        alt={`Dr. ${name}`}
+                        fill
+                        sizes="(max-width:640px) 85vw, 340px"
+                      />
+                    </div>
+                    <div className="profile-copy">
+                      <span>{role}</span>
+                      <h3>Dr. {name}</h3>
+                      <ExpandableText
+                        text={extra ? `${bio} ${extra}` : bio}
+                        lines={3}
+                        threshold={150}
+                      />
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+          <p className="comfort">
+            <Leaf size={21} aria-hidden="true" />
+            Does the thought of visiting the dentist make you nervous? Ask us
+            about sedation options for anxious patients.
+          </p>
+        </div>
       </section>
 
       <section className="wrap block new-layout" id="new-patients">

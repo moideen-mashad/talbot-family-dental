@@ -65,7 +65,7 @@ export function BottomTabs() {
   );
 }
 
-export function MobileMenu() {
+export function MobileMenu({ themeToggle }) {
   const panel = useRef(null);
   const [open, setOpen] = useState(false);
   const close = () => panel.current?.close();
@@ -99,7 +99,6 @@ export function MobileMenu() {
         }}
       >
         <Menu size={20} aria-hidden="true" />
-        Menu
       </button>
       <dialog
         id="mobile-menu"
@@ -121,7 +120,7 @@ export function MobileMenu() {
         }}
       >
         <div className="menu-heading">
-          <h2 id="mobile-menu-title">Talbot Family Dental</h2>
+          <h2 id="mobile-menu-title">Contact &amp; patient information</h2>
           <button
             type="button"
             aria-label="Close menu"
@@ -136,7 +135,9 @@ export function MobileMenu() {
           <Link href="/booking#payment" onClick={close}>Payment information</Link>
           <Link href="/booking#hours" onClick={close}>Office hours</Link>
         </nav>
+        <div className="drawer-preferences">{themeToggle}</div>
         <div className="drawer-foot">
+          <h3 className="drawer-contact-heading">Contact</h3>
           <a href="tel:+15196730279">
             <Phone size={17} aria-hidden="true" />
             Call 519-673-0279
@@ -150,10 +151,20 @@ export function MobileMenu() {
             admin@798talbotdental.ca
           </a>
           <div className="drawer-social-row">
-            <p>
-              <MapPin size={15} aria-hidden="true" />
-              798 Talbot St., London, ON
-            </p>
+            <div className="drawer-address-group">
+              <a
+                className="drawer-address"
+                href="https://www.google.com/maps/search/?api=1&query=Talbot+Family+Dental+798+Talbot+Street+London+Ontario"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MapPin size={15} aria-hidden="true" />
+                <span>798 Talbot St., London, ON N6A 2V6</span>
+              </a>
+              <p className="drawer-access-note">
+                Free on-site parking · Wheelchair accessible
+              </p>
+            </div>
             <div className="drawer-socials">
               <a
                 href="https://www.facebook.com/TalbotFamilyDentalLondon/"
