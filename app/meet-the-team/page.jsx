@@ -3,6 +3,8 @@ import Image from "next/image";
 import { dentists, teamMembers } from "../dentists";
 import { affiliations } from "../schedule";
 import ExpandableText from "../ExpandableText";
+import InfoHero from "../InfoHero";
+import RequestVisit from "../RequestVisit";
 import StaffSlider from "./StaffSlider";
 
 export const metadata = {
@@ -14,22 +16,17 @@ export const metadata = {
 export default function TeamPage() {
   return (
     <main id="main" className="people-page">
+      <InfoHero
+        section="Meet The Team"
+        title="Healthy Smiles for the Whole Family."
+        intro="At Talbot Family Dental, we understand every patient’s dental needs are unique. Our team shares one common goal: to provide excellent care in a friendly and welcoming environment."
+        photoSrc="/images/clinic/care-team.webp"
+        alt="The caring team at Talbot Family Dental"
+      >
+        <RequestVisit>Book Now</RequestVisit>
+      </InfoHero>
+
       <div className="wrap">
-        <nav className="crumb" aria-label="Breadcrumb">
-          <Link href="/">Home</Link>
-          <span>/</span>
-          <span aria-current="page">Meet The Team</span>
-        </nav>
-
-        <div className="people-intro">
-          <h1>Healthy Smiles for the Whole Family.</h1>
-          <p>
-            At Talbot Family Dental, we understand every patient’s dental needs
-            are unique. Our team shares one common goal: to provide excellent
-            care in a friendly and welcoming environment.
-          </p>
-        </div>
-
         <section aria-label="Our dentists" className="profiles">
           {dentists.map(([name, role, slug, bio, extra]) => (
             <article key={slug}>

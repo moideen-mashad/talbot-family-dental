@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { Mail, MessageCircle, Phone, Search } from "lucide-react";
 import FluidFaq from "../FluidFaq";
+import InfoHero from "../InfoHero";
 
 const items = [
   [
@@ -95,32 +95,24 @@ export default function Questions() {
 
   return (
     <>
-      <section className="question-banner">
-        <div className="wrap">
-          <nav className="crumb" aria-label="Breadcrumb">
-            <Link href="/">Home</Link>
-            <span>/</span>
-            <span aria-current="page">FAQ</span>
-          </nav>
-          <h1>Frequently Asked Questions</h1>
-          <p>
-            We have answered our most frequently asked questions for your
-            convenience. If you don’t see your question answered, or you would
-            like to inquire about one of our dental procedures please don’t
-            hesitate to contact us.
-          </p>
-          <label className="question-search">
-            <Search aria-hidden="true" />
-            <input
-              type="search"
-              aria-label="Search frequently asked questions"
-              placeholder="Search by question or treatment..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
-        </div>
-      </section>
+      <InfoHero
+        section="FAQ"
+        title="Frequently Asked Questions"
+        intro="We have answered our most frequently asked questions for your convenience. If you don’t see your question answered, or would like to ask about a dental procedure, please get in touch."
+        photoSrc="/images/clinic-lounge.jpg"
+        alt="The welcoming lounge at Talbot Family Dental"
+      >
+        <label className="question-search">
+          <Search aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Search frequently asked questions"
+            placeholder="Search by question or treatment..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+      </InfoHero>
 
       <div className="wrap guide-layout">
         <aside className="guide-index">
@@ -141,31 +133,36 @@ export default function Questions() {
 
         <section className="faq-results">
           <h2>{topic === "All" ? "All Frequently Asked Questions" : topic}</h2>
-          <p role="status">
-            {results.length} {results.length === 1 ? "question" : "questions"}
+          <p className="faq-count" role="status">
+            Showing {results.length} of {items.length} questions
           </p>
 
           {results.map(([cat, q, a], idx) => (
-            <FluidFaq
-              key={q}
-              question={q}
-              answer={a}
-              defaultOpen={idx === 0 && topic === "All" && !query}
-              iconSize={18}
-            />
+            <div className="faq-result-card" key={q}>
+              <span className="faq-category">{shortLabel[cat] || cat}</span>
+              <FluidFaq
+                question={q}
+                answer={a}
+                defaultOpen={idx === 0 && topic === "All" && !query}
+                iconSize={18}
+              />
+            </div>
           ))}
 
           {!results.length && (
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => {
-                setQuery("");
-                setTopic("All");
-              }}
-            >
-              Clear filters
-            </button>
+            <div className="faq-empty">
+              <p>No questions match your search and selected topic.</p>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => {
+                  setQuery("");
+                  setTopic("All");
+                }}
+              >
+                Clear filters
+              </button>
+            </div>
           )}
 
           <div className="faq-photo">

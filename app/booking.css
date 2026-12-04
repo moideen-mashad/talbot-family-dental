@@ -526,6 +526,57 @@
 .booking-footnote {
   font-size: 0.84rem !important;
 }
+.booking-honeypot {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.booking-honeypot input {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+}
+.booking-submit-error {
+  margin: 1rem 0 0 !important;
+  padding: 0.8rem 1rem;
+  border: 1px solid #e8b8b8;
+  border-radius: 0.7rem;
+  background: #fff5f5;
+  color: #8d2424 !important;
+}
+.booking-success {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+.booking-success-icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #e7f3fb;
+  color: #1776ae;
+}
+.booking-success p {
+  margin: 0;
+}
+.booking-success .booking-summary,
+.booking-success .booking-primary {
+  width: 100%;
+  box-sizing: border-box;
+}
+.booking-success .booking-primary {
+  min-height: 2.85rem;
+}
+.booking-success .booking-phone {
+  color: #0c3853;
+  text-decoration: none;
+}
 
 /* Footer actions */
 .booking-actions {

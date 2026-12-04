@@ -1,7 +1,6 @@
-.nav nav a[aria-current="page"] {
+.nav .desktop-nav a[aria-current="page"] {
   color: var(--action-blue);
-  text-decoration: underline;
-  text-underline-offset: 7px;
+  text-decoration: none;
 }
 .info-hero,
 .people-page {
@@ -276,8 +275,41 @@
 .faq-results > p {
   margin-bottom: 12px;
 }
-.faq-results .faq-item {
-  border-top: 1px solid var(--line);
+.faq-result-card {
+  margin-bottom: 12px;
+  padding: 8px 18px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.faq-result-card:has(.faq-item[data-open="true"]) {
+  border-color: var(--action-blue);
+  box-shadow: 0 5px 18px rgb(12 56 83 / 7%);
+}
+.faq-category {
+  display: inline-flex;
+  margin: 8px 0 0 2px;
+  color: var(--action-blue);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+}
+.faq-count {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.faq-empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+}
+.faq-empty p {
+  margin: 0;
 }
 .faq-results .faq-trigger {
   width: 100%;
@@ -285,20 +317,27 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 4px;
+  min-height: 56px;
+  padding: 14px 2px;
   cursor: pointer;
   font-weight: 600;
   text-align: left;
   color: var(--navy);
   border-radius: 8px;
+  transition: color 0.2s ease;
 }
 .faq-results .faq-trigger:hover {
   color: var(--action-blue);
 }
+.faq-results .faq-trigger:focus-visible,
+.topic-buttons button:focus-visible {
+  outline: 3px solid var(--action-blue);
+  outline-offset: 3px;
+}
 .faq-results .faq-body-inner p {
   max-width: 68ch;
   margin: 0;
-  padding: 0 4px 18px;
+  padding: 0 2px 18px;
   color: var(--ink);
 }
 .faq-results .contact-panel {
@@ -1412,5 +1451,42 @@
 @media (max-width: 640px) {
   :root {
     --hero-title-size: clamp(1.9rem, 7.2vw, 2.35rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --hero-title-size: clamp(2.25rem, 3vw, 2.5rem);
+  }
+
+  .price-bar h2 {
+    font-size: 1.5rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .booking-guide .guide-section > h2,
+  .services-page .guide-section > h2,
+  .people-page .staff-section > h2,
+  .faq-results > h2 {
+    --hero-title-size: 1.5rem;
+  }
+
+  dialog.booking-drawer h2 {
+    font-size: 1.25rem;
+  }
+
+  .guide-index h2 {
+    font-size: 1rem;
+  }
+
+  .story-book h3,
+  .profile-copy h2,
+  .profile-copy h3,
+  .care-card h3,
+  .doctor-info h3,
+  .service-card-body h3 {
+    font-size: 1.125rem;
+    line-height: 1.25;
   }
 }

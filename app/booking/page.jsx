@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ChevronDown } from "lucide-react";
 import InfoHero from "../InfoHero";
 import RequestVisit from "../RequestVisit";
 import { footerHours } from "../schedule";
@@ -9,9 +10,32 @@ export const metadata = {
     "How to Book, New Patient Information, Payment Information and Office Policies at Talbot Family Dental in London, ON.",
 };
 
+const visitSteps = [
+  [
+    "Prior To Your Appointment",
+    "We will send out the following, and request that they be filled out and returned prior to your first appointment. This information assists in providing the best care possible: New Patient Form, Transfer of Records Form (to transfer your records from previous dental offices, if applicable), and Insurance information (if applicable).",
+  ],
+  [
+    "Upon Arrival",
+    "Be sure you bring the following items with you on the day of your first visit: a list of current medications (can be requested from your pharmacy if necessary), a form of accepted payment, and your insurance information (ID, plan number, and insurance carrier if applicable). Free on-site parking is available off Talbot St. and our office is wheelchair accessible.",
+  ],
+  [
+    "During Your Appointment",
+    "Initial visits include a dental exam and cleaning, which entails reviewing your dental and medical history, dental health assessment, gum health assessment, oral cancer screening, X-rays if necessary, diagnosing treatment if necessary, and addressing any concerns you may have. After the initial comprehensive exam, all patients will be placed on an individualized checkup and cleaning schedule, and if additional treatment is diagnosed, a free personal estimate will be provided.",
+  ],
+];
+
+const topics = [
+  ["first", "New Patient Info", "First visit"],
+  ["payment", "Payment Info", "Payment"],
+  ["changes", "Office Policies", "Policies"],
+  ["hours", "Hours", "Hours"],
+  ["reach", "How to Book", "Contact"],
+];
+
 export default function BookingPage() {
   return (
-    <main id="main">
+    <main id="main" className="booking-page">
       <InfoHero
         section="Booking"
         title="Booking Information"
@@ -21,57 +45,32 @@ export default function BookingPage() {
       >
         <RequestVisit>Book Now</RequestVisit>
       </InfoHero>
-      <div className="wrap guide-layout">
+      <div className="wrap guide-layout booking-guide">
         <nav className="guide-index" aria-label="Booking guide">
           <h2>Booking Info</h2>
-          <a href="#first">New Patient Info</a>
-          <a href="#payment">Payment Info</a>
-          <a href="#changes">Office Policies</a>
-          <a href="#hours">Hours</a>
-          <a href="#reach">How to Book</a>
+          {topics.map(([id, label, shortLabel]) => (
+            <a key={id} href={"#" + id}>
+              <span className="booking-desktop-label">{label}</span>
+              <span className="booking-mobile-label">{shortLabel}</span>
+            </a>
+          ))}
         </nav>
         <div>
           <section id="first" className="guide-section">
             <h2>New Patient Information</h2>
             <ol className="visit-steps">
-              <li>
-                <h3>Prior To Your Appointment</h3>
-                <p>
-                  We will send out the following, and request that they be
-                  filled out and returned prior to your first appointment. This
-                  information assists in providing the best care possible: New
-                  Patient Form, Transfer of Records Form (to transfer your
-                  records from previous dental offices, if applicable), and
-                  Insurance information (if applicable).
-                </p>
-              </li>
-              <li>
-                <h3>Upon Arrival</h3>
-                <p>
-                  Be sure you bring the following items with you on the day of
-                  your first visit: a list of current medications (can be
-                  requested from your pharmacy if necessary), a form of accepted
-                  payment, and your insurance information (ID, plan number, and
-                  insurance carrier if applicable). Free on-site parking is
-                  available off Talbot St. and our office is wheelchair
-                  accessible.
-                </p>
-              </li>
-              <li>
-                <h3>During Your Appointment</h3>
-                <p>
-                  Initial visits include a dental exam and cleaning, which
-                  entails reviewing your dental and medical history, dental
-                  health assessment, gum health assessment, oral cancer
-                  screening, X-rays if necessary, diagnosing treatment if
-                  necessary, and addressing any concerns you may have. After the
-                  initial comprehensive exam, all patients will be placed on an
-                  individualized checkup and cleaning schedule, and if
-                  additional treatment is diagnosed, a free personal estimate
-                  will be provided.
-                </p>
-              </li>
+              {visitSteps.map(([title, body]) => (
+                <li key={title}><h3>{title}</h3><p>{body}</p></li>
+              ))}
             </ol>
+            <div className="booking-checklist">
+              {visitSteps.map(([title, body]) => (
+                <details key={title} name="first-visit-steps">
+                  <summary>{title}<ChevronDown size={18} aria-hidden="true" /></summary>
+                  <p>{body}</p>
+                </details>
+              ))}
+            </div>
           </section>
 
           <section className="guide-section" aria-label="Our office">

@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function Services() {
   return (
-    <main id="main">
+    <main id="main" className="services-page">
       <InfoHero
         section="Services"
         title="Providing Everything You Need"

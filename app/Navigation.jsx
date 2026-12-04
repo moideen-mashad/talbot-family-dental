@@ -20,10 +20,10 @@ import {
 
 const pages = [
   ["Home", "/", House],
-  ["Services", "/services-1", Stethoscope],
+  ["Services", "/services", Stethoscope],
   ["Booking", "/booking", CalendarDays],
   ["Meet The Team", "/meet-the-team", UsersRound],
-  ["FAQ", "/faq-1", CircleHelp],
+  ["FAQ", "/faq", CircleHelp],
 ];
 
 export function PageLinks({ mobile = false, onNavigate }) {
@@ -51,6 +51,20 @@ export function PageLinks({ mobile = false, onNavigate }) {
   ));
 }
 
+export function BottomTabs() {
+  const pathname = usePathname();
+  return (
+    <nav className="app-tabs" aria-label="Main tabs">
+      {pages.map(([label, href, Icon]) => (
+        <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>
+          <Icon size={20} aria-hidden="true" />
+          {href === "/meet-the-team" ? "Team" : label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 export function MobileMenu() {
   const panel = useRef(null);
   const [open, setOpen] = useState(false);
@@ -58,7 +72,7 @@ export function MobileMenu() {
 
   useEffect(() => {
     if (!open) return;
-    const breakpoint = window.matchMedia("(min-width: 801px)");
+    const breakpoint = window.matchMedia("(min-width: 1024px)");
     const resize = () => {
       if (breakpoint.matches) close();
     };
@@ -117,8 +131,10 @@ export function MobileMenu() {
             <X size={20} />
           </button>
         </div>
-        <nav aria-label="Mobile navigation">
-          <PageLinks mobile onNavigate={close} />
+        <nav aria-label="Patient information">
+          <Link href="/booking#first" onClick={close}>New patient information</Link>
+          <Link href="/booking#payment" onClick={close}>Payment information</Link>
+          <Link href="/booking#hours" onClick={close}>Office hours</Link>
         </nav>
         <div className="drawer-foot">
           <a href="tel:+15196730279">

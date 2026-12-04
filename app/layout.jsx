@@ -2,14 +2,19 @@ import { schedule } from "./schedule";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import "./information.css";
+import "./mobile.css";
+import "./theme.css";
 import SiteShell from "./SiteShell";
 import SmoothScroll from "./SmoothScroll";
+import PageLoader from "./PageLoader";
 
 export const metadata = {
   title: "Talbot Family Dental | Family Dentistry in London, Ontario",
   description:
     "Meet your London dental team. Explore family dentistry, Invisalign, whitening and urgent care at 798 Talbot Street, and request an appointment.",
 };
+
+export const viewport = { viewportFit: "cover" };
 
 const geist = Geist({
   subsets: ["latin"],
@@ -39,15 +44,23 @@ export default function Layout({ children }) {
   return (
     <html
       lang="en-CA"
+      suppressHydrationWarning
       className={`${geist.className} ${geist.variable}`}
     >
       <head>
+        <noscript>
+          <style>{".page-preloader { display: none !important; }"}</style>
+        </noscript>
+        <script dangerouslySetInnerHTML={{ __html:
+          'try { if (localStorage.getItem("talbot-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}'
+        }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
       </head>
       <body className={geist.className}>
+        <PageLoader />
         <SmoothScroll />
         <SiteShell>{children}</SiteShell>
       </body>

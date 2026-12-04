@@ -179,7 +179,7 @@ export default function Home() {
             </p>
             <div className="hero-actions">
               <BookButton open={setBooking}>Book Now</BookButton>
-              <Link className="secondary" href="/services-1">
+              <Link className="secondary" href="/services">
                 Our Services
               </Link>
             </div>
@@ -327,7 +327,7 @@ export default function Home() {
                       )}
                       <button
                         type="button"
-                        aria-label={"Book visit for " + name}
+                        aria-label={"Book Now: " + name}
                         onClick={() => setBooking(visit)}
                       >
                         Book Now
@@ -353,7 +353,9 @@ export default function Home() {
           <strong>Free Personal Estimate</strong>Provided if additional
           treatment is diagnosed at your initial exam.
         </p>
-        <Link href="/booking#payment">Payment Information</Link>
+        <Link className="primary price-bar-link" href="/booking#payment">
+          Payment Information
+        </Link>
       </aside>
 
       <section className="team-section" id="team">
@@ -406,6 +408,7 @@ export default function Home() {
                     className="doctor-info doctor-info-slide"
                     key={d[2]}
                     aria-hidden={i !== dentist || undefined}
+                    inert={i !== dentist}
                   >
                     <h3>Dr. {d[0]}</h3>
                     <small>{d[1]}</small>

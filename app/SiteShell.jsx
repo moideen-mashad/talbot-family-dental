@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { createContext, useContext, useState } from "react";
-import { PageLinks, MobileMenu } from "./Navigation";
+import dynamic from "next/dynamic";
+import { createContext, useContext, useEffect, useState } from "react";
+import { BottomTabs, PageLinks, MobileMenu } from "./Navigation";
 import {
   CalendarDays,
   Phone,
@@ -11,9 +12,12 @@ import {
   MessageCircle,
   ExternalLink,
   Mail,
+  Moon,
+  Sun,
 } from "lucide-react";
-import Booking from "./Booking";
 import { footerHours } from "./schedule";
+
+const Booking = dynamic(() => import("./Booking"), { ssr: false });
 
 const phone = "tel:+15196730279";
 const map =
@@ -32,6 +36,40 @@ function Brand() {
         className="clinic-logo"
       />
     </Link>
+  );
+}
+
+function ThemeToggle() {
+  useEffect(() => {
+    function syncTheme(event) {
+      if (event.key === "talbot-theme" || event.key === null) {
+        document.documentElement.dataset.theme = event.newValue === "dark" ? "dark" : "light";
+      }
+    }
+    window.addEventListener("storage", syncTheme);
+    return () => window.removeEventListener("storage", syncTheme);
+  }, []);
+
+  function toggle() {
+    const root = document.documentElement;
+    const theme = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = theme;
+    try {
+      localStorage.setItem("talbot-theme", theme);
+    } catch {
+      // The selected theme still applies when browser storage is unavailable.
+    }
+  }
+
+  return (
+    <button className="theme-toggle" type="button" onClick={toggle}>
+      <span className="to-dark" title="Switch to dark mode">
+        <Moon size={19} aria-hidden="true" /><span>Switch to dark mode</span>
+      </span>
+      <span className="to-light" title="Switch to light mode">
+        <Sun size={19} aria-hidden="true" /><span>Switch to light mode</span>
+      </span>
+    </button>
   );
 }
 
@@ -77,7 +115,8 @@ export default function SiteShell({ children }) {
             <PageLinks />
           </nav>
           <div className="nav-actions">
-            <a className="phone" href={phone}>
+            <ThemeToggle />
+            <a className="phone" href={phone} aria-label="Call 519-673-0279">
               <Phone size={16} />
               519-673-0279
             </a>
@@ -202,11 +241,8 @@ export default function SiteShell({ children }) {
         </div>
       </footer>
       <div className="mobilebar">
-        <a href={phone}>
-          <Phone size={17} />
-          Call
-        </a>
-        <BookButton open={setBooking} />
+        <BookButton open={setBooking}>Request a visit</BookButton>
+        <BottomTabs />
       </div>
       {booking && (
         <Booking initialVisit={booking} onClose={() => setBooking("")} />

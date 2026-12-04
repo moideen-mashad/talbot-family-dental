@@ -11,7 +11,6 @@ export default function RequestVisit({
     <button
       className={compact ? "visit-link" : "primary"}
       onClick={() => open(visit)}
-      aria-label={compact ? "Ask about " + visit : undefined}
     >
       <CalendarDays size={16} aria-hidden="true" />
       {children}

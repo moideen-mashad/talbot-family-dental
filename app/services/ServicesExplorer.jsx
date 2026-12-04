@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -257,6 +257,24 @@ function ServiceCard({ item, onZoom }) {
 export default function ServicesExplorer() {
   const [query, setQuery] = useState("");
   const [zoomed, setZoomed] = useState(null);
+  const previewClose = useRef(null);
+  useEffect(() => {
+    if (!zoomed || !window.matchMedia("(width < 1024px)").matches) return;
+    const opener = document.activeElement;
+    previewClose.current?.focus();
+    function handleKey(event) {
+      if (event.key === "Escape") setZoomed(null);
+      if (event.key === "Tab") {
+        event.preventDefault();
+        previewClose.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      opener?.focus({ preventScroll: true });
+    };
+  }, [zoomed]);
   const q = query.trim().toLowerCase();
 
   const filteredGroups = SERVICE_GROUPS.map((g) => ({
@@ -370,6 +388,7 @@ export default function ServicesExplorer() {
               <button
                 type="button"
                 aria-label="Close photo preview"
+                ref={previewClose}
                 onClick={() => setZoomed(null)}
               >
                 <X size={20} />

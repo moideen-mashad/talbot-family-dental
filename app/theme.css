@@ -1,0 +1,113 @@
+:root { color-scheme: light; }
+
+.theme-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--pale-blue);
+  color: var(--navy);
+  border-radius: 50%;
+}
+.theme-toggle > span { display: grid; place-items: center; }
+.theme-toggle > span > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.theme-toggle .to-light,
+:root[data-theme="dark"] .theme-toggle .to-dark { display: none; }
+:root[data-theme="dark"] .theme-toggle .to-light { display: grid; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #101c24;
+  --surface: #192b37;
+  --pale-blue: #233d4d;
+  --ink: #e4eef4;
+  --navy: #eff7fc;
+  --muted: #b5c8d4;
+  --line: #465e6c;
+  --action-blue: #89d2ff;
+  --selected: #235878;
+  --on-accent: #09283b;
+
+  header, .app-tabs { background: rgb(20 36 47 / 97%); }
+  .nav .brand { background: white; border-radius: 6px; }
+  .hero-stage, .info-hero, .people-page { background: linear-gradient(125deg, #192e3b, var(--paper) 75%); }
+  .top-strip, .question-banner, .site-footer, .story-book { background: #0c2231; }
+  .amenities, .team-section, .stories, .booking-mobile-intro { background: #142630; }
+
+  :is(.care-card, .story-panel, .price-bar, .quick, .contact-panel, .staff-slide-inner,
+      .booking-page-hours, .service-list article, .visit-steps li, .profiles article,
+      .photo-lightbox-inner, .question-search, .services-search, .services-empty,
+      .guide-index a, .topic-buttons button, .skip, .drawer-foot > a, .guide-index,
+      .switcher button:not(.slide-dot)) {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  .booking-guide .guide-index { background: transparent; }
+  .booking-guide .guide-index a { background: transparent; }
+  .chips button[aria-pressed="true"], .topic-buttons button[aria-pressed="true"],
+  .mobile-menu-panel nav a[aria-current="page"] {
+    background: var(--selected);
+    color: white;
+  }
+  .primary, .story-book .primary { background: var(--action-blue); color: var(--on-accent); }
+  .primary:hover { background: #b3e2ff; }
+  h2 em { color: var(--action-blue); }
+  .label, .card-top small, .doctor-info small, .doctor-extra { color: var(--muted); }
+  .footer-map-btn { background: var(--surface); }
+  .round-icon, .care-icon, .menu-heading button, .photo-lightbox-top button, .service-zoom-btn {
+    background: var(--pale-blue);
+    color: var(--action-blue);
+  }
+  .affiliations img { background: white; border-radius: 4px; }
+  :focus-visible { outline-color: var(--action-blue); }
+  input::placeholder { color: var(--muted); }
+
+  .booking-drawer {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  .booking-drawer :is(p, small, legend, label, strong, .service-chip-option span,
+      .booking-close, .booking-phone, .booking-step-tab, .calendar-weekdays,
+      .timeslot-title, .timezone-hint, .booking-hour-item, .booking-summary span) { color: var(--muted); }
+  .booking-drawer :is(.booking-actions, .booking-choices label, .calendar-card,
+      .calendar-nav button, .calendar-day, .timeslot-btn, .period-tabs, .booking-back,
+      .selection-preview, .timeslot-empty, .booking-hours-box, .booking-summary,
+      .summary-edit, input:not([type="radio"]), textarea, select) {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  .booking-drawer .period-tabs button { color: var(--muted); }
+  .booking-drawer :is(.booking-choices label:has(:checked), .period-tabs button[data-active="true"],
+      .calendar-day[data-selected="true"], .timeslot-btn[data-selected="true"],
+      .booking-hour-item[data-active="true"], .selection-preview[data-ready="true"]) {
+    background: var(--selected);
+    border-color: var(--action-blue);
+    color: white;
+  }
+  .booking-drawer .booking-choices label:has(:checked) span { color: white; }
+  .booking-drawer .booking-step-tab[data-current="true"] { border-color: var(--action-blue); color: var(--navy); }
+  .booking-drawer .booking-primary { background: var(--action-blue); color: var(--on-accent); }
+  .booking-drawer :is(.calendar-day, .booking-primary):disabled {
+    background: transparent;
+    color: #849aa8;
+    border-color: var(--line);
+  }
+  .booking-drawer .booking-error { color: #ffada7 !important; }
+  .booking-drawer .booking-urgent-banner { background: #492e22; color: #ffcfb2; }
+}
+
+@media (min-width: 1024px) and (max-width: 1160px) {
+  .nav-actions { gap: 8px; }
+}

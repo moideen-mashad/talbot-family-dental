@@ -5,6 +5,7 @@ export default function InfoHero({
   section,
   intro,
   photo,
+  photoSrc,
   alt,
   children,
 }) {
@@ -23,7 +24,7 @@ export default function InfoHero({
         </div>
         <div className="info-photo">
           <Image
-            src={"/images/" + photo + ".jpg"}
+            src={photoSrc || "/images/" + photo + ".jpg"}
             alt={alt}
             fill
             sizes="(max-width: 700px) 90vw, 35vw"

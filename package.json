@@ -12,6 +12,9 @@
   "license": "ISC",
   "private": true,
   "dependencies": {
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
+    "googleapis": "^191.0.0",
     "lenis": "^1.3.30",
     "lucide-react": "^1.87.0",
     "next": "^16.5.0",

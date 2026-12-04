@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
-  Mail,
   Moon,
   Phone,
   Sun,
@@ -16,28 +15,8 @@ import {
 } from "lucide-react";
 import "./booking.css";
 import { schedule, footerHours } from "./schedule";
-
-export const SERVICE_OPTIONS = [
-  "New Patient Exam",
-  "General Dentistry",
-  "Dental Hygiene (Cleanings)",
-  "Children's Dentistry",
-  "Emergency Dentistry",
-  "Sedation Dentistry",
-  "Crowns",
-  "Bridges",
-  "Veneers",
-  "Dentures",
-  "Teeth Whitening",
-  "Invisalign®",
-  "Root Canals",
-  "Dental Implants",
-  "DMG Resin Infiltration",
-  "Extractions",
-  "Night Guards",
-  "Sport Guards",
-  "Dental Inlays",
-];
+import { SERVICE_OPTIONS } from "./booking-options";
+import { clinicNow, visitTimes } from "./booking-utils";
 
 function matchServiceName(raw) {
   if (!raw) return SERVICE_OPTIONS[0];
@@ -69,7 +48,6 @@ function matchServiceName(raw) {
   return SERVICE_OPTIONS[0];
 }
 
-const clinicEmail = "admin@798talbotdental.ca";
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const ALL_PERIODS = ["Morning", "Afternoon", "Evening"];
 
@@ -78,42 +56,6 @@ const periodMeta = {
   Afternoon: { label: "Afternoon", Icon: Sunset },
   Evening: { label: "Evening", Icon: Moon },
 };
-
-const localClock = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/Toronto",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-function clinicNow() {
-  const parts = Object.fromEntries(
-    localClock.formatToParts(new Date()).map((p) => [p.type, p.value]),
-  );
-  return {
-    date: `${parts.year}-${parts.month}-${parts.day}`,
-    minutes: +parts.hour * 60 + +parts.minute,
-  };
-}
-
-function visitTimes(date) {
-  const now = clinicNow();
-  if (!date || date < now.date) return [];
-  const day = schedule[new Date(date + "T12:00:00Z").getUTCDay()];
-  if (day?.start == null) return [];
-  const times = [];
-  for (let minute = day.start; minute < day.end; minute += 30) {
-    if (date === now.date && minute <= now.minutes) continue;
-    const hour = Math.floor(minute / 60);
-    times.push(
-      `${hour % 12 || 12}:${minute % 60 ? "30" : "00"} ${hour >= 12 ? "PM" : "AM"}`,
-    );
-  }
-  return times;
-}
 
 function slotPeriod(slot) {
   const [hm, mer] = slot.split(" ");
@@ -156,6 +98,8 @@ function buildCalendarDays(ym) {
 export default function Booking({ initialVisit, onClose }) {
   const dialog = useRef(null);
   const heading = useRef(null);
+  const honeypot = useRef(null);
+  const submissionRef = useRef({ signature: "", id: "" });
   const titleId = useId();
 
   const initialDate = nextAvailableDate();
@@ -174,7 +118,9 @@ export default function Booking({ initialVisit, onClose }) {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
-  const [draftReady, setDraftReady] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [dateError, setDateError] = useState("");
 
   const today = clinicNow().date;
@@ -213,23 +159,6 @@ export default function Booking({ initialVisit, onClose }) {
 
   const calendarCells = buildCalendarDays(viewMonth);
 
-  const bodyLines = [
-    "Hello Talbot Family Dental,",
-    "",
-    "I would like to request an appointment.",
-    `Service: ${visit}`,
-    `Preferred date and time: ${readableDate} at ${time} (London, Ontario)`,
-    notes.trim() ? `Notes: ${notes.trim()}` : null,
-    "",
-    `Name: ${name.trim()}`,
-    `Phone: ${phone.trim()}`,
-    `Email: ${email.trim()}`,
-    "",
-    "Please contact me to confirm availability. Thank you.",
-  ].filter((line) => line !== null);
-
-  const mailLink = `mailto:${clinicEmail}?subject=${encodeURIComponent(`Appointment request – ${visit}`)}&body=${encodeURIComponent(bodyLines.join("\r\n"))}`;
-
   useEffect(() => {
     const element = dialog.current;
     const trigger = document.activeElement;
@@ -246,7 +175,7 @@ export default function Booking({ initialVisit, onClose }) {
 
   useEffect(() => {
     heading.current?.focus();
-  }, [step, draftReady]);
+  }, [step, submitted]);
 
   function selectDay(dayStr) {
     setDate(dayStr);
@@ -263,8 +192,9 @@ export default function Booking({ initialVisit, onClose }) {
     setDateError("");
   }
 
-  function advance(event) {
+  async function advance(event) {
     event.preventDefault();
+    if (submitting || submitted) return;
     if (step > 1 && !visitTimes(date).includes(time)) {
       setStep(2);
       setDateError("Choose an available weekday and time slot.");
@@ -272,8 +202,69 @@ export default function Booking({ initialVisit, onClose }) {
     }
     if (step < 3) setStep(step + 1);
     else {
-      window.location.href = mailLink;
-      setDraftReady(true);
+      setSubmitError("");
+      setSubmitting(true);
+      try {
+        const booking = {
+          visit,
+          date,
+          time,
+          name: name.trim(),
+          phone: phone.trim(),
+          email: email.trim(),
+          notes: notes.trim(),
+        };
+        const signature = JSON.stringify(booking);
+        if (submissionRef.current.signature !== signature) {
+          if (!globalThis.crypto?.randomUUID) {
+            throw new Error(
+              "Your browser can't securely submit this form. Please call 519-673-0279.",
+            );
+          }
+          submissionRef.current = {
+            signature,
+            id: globalThis.crypto.randomUUID(),
+          };
+        }
+
+        const response = await fetch("/api/booking", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...booking,
+            submissionId: submissionRef.current.id,
+            website: honeypot.current?.value || "",
+          }),
+        });
+        let result;
+        try {
+          result = await response.json();
+        } catch {
+          throw new Error(
+            "The server returned an unexpected response. Please try again or call 519-673-0279.",
+          );
+        }
+        if (!response.ok) {
+          throw new Error(
+            result.error ||
+              "We couldn't send your request right now. Please try again or call 519-673-0279.",
+          );
+        }
+        if (result?.ok !== true) {
+          throw new Error(
+            "We couldn't confirm your request. Please try again or call 519-673-0279.",
+          );
+        }
+        setSubmitted(true);
+      } catch (error) {
+        setSubmitError(
+          error instanceof Error
+            ? error.message
+            : "We couldn't send your request right now. Please try again or call 519-673-0279.",
+        );
+      } finally {
+        setSubmitting(false);
+      }
     }
   }
 
@@ -284,13 +275,13 @@ export default function Booking({ initialVisit, onClose }) {
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        if (!submitting) onClose();
       }}
       onClick={(event) => {
-        if (
-          event.target === dialog.current &&
-          event.clientX < dialog.current.getBoundingClientRect().left
-        )
+        if (event.target !== dialog.current) return;
+        if (submitting) return;
+        const { left, right, top, bottom } = dialog.current.getBoundingClientRect();
+        if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom)
           onClose();
       }}
     >
@@ -303,6 +294,7 @@ export default function Booking({ initialVisit, onClose }) {
             className="booking-close"
             type="button"
             onClick={onClose}
+            disabled={submitting}
             aria-label="Close appointment request"
           >
             <X size={21} />
@@ -310,8 +302,8 @@ export default function Booking({ initialVisit, onClose }) {
         </div>
 
         <h2 id={titleId} tabIndex={-1} ref={heading}>
-          {draftReady
-            ? "Send your request."
+          {submitted
+            ? "Thank you for your request."
             : [
                 "Select a service",
                 "Choose a day & time",
@@ -319,33 +311,33 @@ export default function Booking({ initialVisit, onClose }) {
               ][step - 1]}
         </h2>
 
-        {draftReady ? (
-          <>
+        {submitted ? (
+          <div className="booking-success" role="status">
+            <span className="booking-success-icon" aria-hidden="true">
+              <Check size={24} />
+            </span>
             <p>
-              Send the prepared email to request your visit. Reception will
-              reply to confirm your exact appointment time.
+              We received your request and sent a copy to{" "}
+              <strong>{email}</strong>. Our reception team will contact you to
+              confirm availability.
             </p>
             <div className="booking-summary">
               <strong>{visit}</strong>
               <span>
                 {readableDate} · {time}
               </span>
-              {notes.trim() && <span>Note: {notes.trim()}</span>}
             </div>
-            <a className="booking-primary" href={mailLink}>
-              <Mail size={17} /> Open email draft
-            </a>
-            <a className="booking-phone" href="tel:+15196730279">
-              <Phone size={16} /> Or call 519-673-0279
-            </a>
             <button
               type="button"
-              className="booking-back"
-              onClick={() => setDraftReady(false)}
+              className="booking-primary"
+              onClick={onClose}
             >
-              Edit request
+              Done
             </button>
-          </>
+            <a className="booking-phone" href="tel:+15196730279">
+              <Phone size={16} /> Need help? Call 519-673-0279
+            </a>
+          </div>
         ) : (
           <>
             <div className="booking-progress" aria-label={`Step ${step} of 3`}>
@@ -354,7 +346,10 @@ export default function Booking({ initialVisit, onClose }) {
                   key={item}
                   type="button"
                   className="booking-step-tab"
-                  disabled={i + 1 > step && (i + 1 === 3 ? !time : false)}
+                  disabled={
+                    submitting ||
+                    (i + 1 > step && (i + 1 === 3 ? !time : false))
+                  }
                   data-active={i + 1 <= step}
                   data-current={step === i + 1}
                   aria-current={step === i + 1 ? "step" : undefined}
@@ -369,7 +364,18 @@ export default function Booking({ initialVisit, onClose }) {
               ))}
             </div>
 
-            <form onSubmit={advance}>
+            <form onSubmit={advance} aria-busy={submitting}>
+              <div className="booking-honeypot" aria-hidden="true">
+                <label htmlFor="booking-website">Leave this field empty</label>
+                <input
+                  id="booking-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  ref={honeypot}
+                />
+              </div>
               {step === 1 && (
                 <div className="booking-step-body">
                   <fieldset className="booking-choices service-grid-choices">
@@ -610,6 +616,7 @@ export default function Booking({ initialVisit, onClose }) {
                       <button
                         type="button"
                         className="summary-edit"
+                        disabled={submitting}
                         onClick={() => setStep(1)}
                       >
                         Change
@@ -654,20 +661,27 @@ export default function Booking({ initialVisit, onClose }) {
                     />
                   </label>
                   <label>
-                    Additional notes (optional)
+                    Note for reception (optional)
                     <input
                       type="text"
-                      placeholder="Any questions or details for reception"
+                      placeholder="A brief question for our team"
                       value={notes}
                       maxLength={160}
                       onChange={(event) => setNotes(event.target.value)}
                     />
                   </label>
                   <p className="booking-footnote">
-                    Your email app will open with this request pre-filled so
-                    reception can confirm your booking.
+                    Your contact details and request will be sent to reception
+                    and saved in our booking log. Please do not include private
+                    health information. This is not a confirmed appointment.
                   </p>
                 </div>
+              )}
+
+              {submitError && (
+                <p className="booking-submit-error" role="alert">
+                  {submitError}
+                </p>
               )}
 
               <div className="booking-actions">
@@ -675,6 +689,7 @@ export default function Booking({ initialVisit, onClose }) {
                   <button
                     className="booking-back"
                     type="button"
+                    disabled={submitting}
                     onClick={() => setStep(step - 1)}
                   >
                     Back
@@ -685,9 +700,13 @@ export default function Booking({ initialVisit, onClose }) {
                 <button
                   className="booking-primary"
                   type="submit"
-                  disabled={step === 2 && !time}
+                  disabled={submitting || (step === 2 && !time)}
                 >
-                  {step === 3 ? "Prepare email request" : "Continue"}
+                  {submitting
+                    ? "Sending request..."
+                    : step === 3
+                      ? "Send appointment request"
+                      : "Continue"}
                 </button>
               </div>
             </form>
