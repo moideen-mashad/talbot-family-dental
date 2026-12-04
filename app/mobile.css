@@ -1,9 +1,50 @@
 @media (width < 1024px) {
   :root {
-    --hero-title-size: clamp(1.35rem, 4.8vw, 1.5rem);
+    --hero-title-size: clamp(1.75rem, 7.2vw, 2rem);
+    --section-title-size: clamp(1.25rem, 5.5vw, 1.5rem);
+    --mobile-subheading-size: 1.125rem;
     --tab-height: calc(58px + env(safe-area-inset-bottom));
     --dock-clearance: calc(var(--tab-height) + 66px);
     scroll-padding-block: 64px var(--dock-clearance);
+  }
+  body {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .hero-copy h1,
+  .info-hero h1,
+  .people-intro h1,
+  .question-banner h1 {
+    font-size: var(--hero-title-size) !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.03em !important;
+    text-align: start;
+    text-wrap: balance;
+  }
+  .section-intro h2,
+  .team-copy-col > h2,
+  .stories .wrap > h2,
+  .guide-section > h2,
+  .staff-section > h2,
+  .faq-results > h2 {
+    font-size: var(--section-title-size) !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.02em !important;
+    text-align: start;
+    text-wrap: balance;
+  }
+  h3,
+  .profile-copy h2 {
+    font-size: var(--mobile-subheading-size) !important;
+    line-height: 1.25 !important;
+  }
+  .hero-copy,
+  .info-hero-inner > div,
+  .people-intro,
+  .question-banner,
+  .section-intro,
+  .team-copy-col {
+    text-align: start;
   }
   .top-strip { height: 0; overflow: hidden; }
   .nav { height: 55px; min-height: 55px; }
